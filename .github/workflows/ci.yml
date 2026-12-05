@@ -58,6 +58,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
           snyk test \
+            -d \
             --file=pom.xml \
             --policy-path=.snyk \
             --severity-threshold=high \
