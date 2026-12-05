@@ -5,16 +5,16 @@ Este documento describe cómo trabajamos en Vinilo Store.
 ## Ramas
 
 - `main`: versión estable. Cada push a esta rama dispara el despliegue en AWS.
-- `dev`: rama de trabajo. Los cambios se preparan aquí y entran a `main` por Pull Request.
+- `develop`: rama de trabajo. Los cambios se preparan aquí y entran a `main` por Pull Request.
 
 ## Flujo de trabajo
 
-1. Actualizar `dev` con `git pull origin dev`.
+1. Actualizar `develop` con `git pull origin dev`.
 2. Hacer un cambio pequeño y verificable.
 3. Ejecutar `./mvnw clean verify` para comprobar que las pruebas pasan.
 4. Crear un commit con un mensaje claro.
-5. Publicar `dev` en GitHub.
-6. Abrir un Pull Request de `dev` hacia `main`.
+5. Publicar `develop` en GitHub.
+6. Abrir un Pull Request de `develop` hacia `main`.
 7. Esperar a que el pipeline termine en verde y fusionar.
 
 ## Mensajes de commit
