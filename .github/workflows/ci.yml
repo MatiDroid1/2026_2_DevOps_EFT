@@ -1,0 +1,123 @@
+name: CI - Pruebas, seguridad y publicación
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  BACKEND_IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/musica-backend
+  FRONTEND_IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/musica-frontend
+
+jobs:
+  calidad:
+    name: Pruebas en contenedor, Snyk y Sonar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Construir imagen de pruebas
+        run: docker build --target test -t musica-test ./musica
+
+      - name: Ejecutar pruebas unitarias dentro del contenedor
+        run: |
+          mkdir -p musica/target
+          docker run --rm -v "$PWD/musica/target:/workspace/target" musica-test
+
+      - name: Publicar reportes de pruebas y cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-jacoco
+          path: |
+            musica/target/site/jacoco/
+            musica/target/surefire-reports/
+          if-no-files-found: warn
+
+      - name: Instalar Snyk CLI
+        uses: snyk/actions/setup@11b673cfb4b0dc0d860a1323caa199d54950dcce
+
+      - name: Bloquear vulnerabilidades altas y críticas
+        working-directory: musica
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          snyk test \
+            --file=pom.xml \
+            --policy-path=.snyk \
+            --severity-threshold=high \
+            --json-file-output=snyk-report.json
+
+      - name: Publicar reporte Snyk
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snyk-report
+          path: musica/snyk-report.json
+          if-no-files-found: warn
+
+      - name: Análisis SonarCloud y Quality Gate
+        if: github.event_name == 'pull_request'
+        working-directory: musica
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          mvn -B \
+            org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar \
+            -Dsonar.projectKey="${{ secrets.SONAR_PROJECT_KEY }}" \
+            -Dsonar.organization="${{ secrets.SONAR_ORGANIZATION }}" \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300
+
+  publicar:
+    name: Publicar imágenes en Docker Hub
+    needs: calidad
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Iniciar sesión en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publicar backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./musica
+          file: ./musica/Dockerfile
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+            ${{ env.BACKEND_IMAGE }}:develop
+
+      - name: Publicar frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+            ${{ env.FRONTEND_IMAGE }}:develop
