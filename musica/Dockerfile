@@ -1,8 +1,13 @@
-FROM maven:3.9.9-eclipse-temurin-21 AS build
+FROM maven:3.9.9-eclipse-temurin-21 AS deps
 WORKDIR /workspace
 COPY pom.xml .
 RUN mvn -B dependency:go-offline
 COPY src ./src
+
+FROM deps AS test
+CMD ["mvn", "-B", "verify"]
+
+FROM deps AS build
 RUN mvn -B clean package -DskipTests
 
 FROM eclipse-temurin:21-jre-jammy
