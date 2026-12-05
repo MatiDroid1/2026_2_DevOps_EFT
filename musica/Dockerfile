@@ -5,7 +5,7 @@ RUN mvn -B dependency:go-offline
 COPY src ./src
 
 FROM deps AS test
-CMD ["mvn", "-B", "clean", "verify"]
+CMD ["mvn", "-B", "verify"]
 
 FROM deps AS build
 RUN mvn -B clean package -DskipTests
