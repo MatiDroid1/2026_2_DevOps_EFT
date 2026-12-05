@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tienda de música: álbumes, stock en tiempo real y compra rápida.">
+    <title>Vinilo Store · Tienda de música</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <a class="brand" href="#"><span class="brand-dot"></span> Vinilo Store</a>
+        <input id="buscador" type="search" placeholder="Buscar álbum, artista o género" aria-label="Buscar">
+        <button id="btn-carrito" class="cart-btn" type="button" aria-label="Abrir carrito">
+            🛒 <span id="cart-count" class="cart-count">0</span>
+        </button>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text">
+            <p class="eyebrow">Colección destacada</p>
+            <h1>Música que vale <span>la pena escuchar</span></h1>
+            <p class="sub">Vinilos y álbumes de cada género, con stock en tiempo real y compra en pocos clics.</p>
+            <div class="hero-cta">
+                <a class="cta" href="#catalogo">Explorar catálogo</a>
+                <span class="hero-note">Retiro en tienda o transferencia</span>
+            </div>
+        </div>
+        <div class="vinyl-wrap" aria-hidden="true">
+            <div class="glow"></div>
+            <div class="vinyl"><div class="vinyl-label">VS</div></div>
+        </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+            <span>NUEVOS INGRESOS ✦ STOCK EN TIEMPO REAL ✦ PAGA POR TRANSFERENCIA ✦ RETIRO EN TIENDA ✦ </span>
+            <span>NUEVOS INGRESOS ✦ STOCK EN TIEMPO REAL ✦ PAGA POR TRANSFERENCIA ✦ RETIRO EN TIENDA ✦ </span>
+        </div>
+    </div>
+
+    <section class="beneficios">
+        <div class="beneficio"><strong>🎧 Catálogo curado</strong><span>Álbumes por género y año</span></div>
+        <div class="beneficio"><strong>⚡ Stock al instante</strong><span>Lo que ves es lo que hay</span></div>
+        <div class="beneficio"><strong>🔒 Compra simple</strong><span>Sin tarjetas: transferencia o pago al retirar</span></div>
+    </section>
+
+    <main id="catalogo">
+        <h2 class="seccion">Catálogo</h2>
+        <div class="toolbar">
+            <div id="chips" class="chips" role="group" aria-label="Filtrar por género"></div>
+            <label class="orden">Ordenar
+                <select id="orden">
+                    <option value="titulo">Nombre</option>
+                    <option value="precio-asc">Precio: menor a mayor</option>
+                    <option value="precio-desc">Precio: mayor a menor</option>
+                    <option value="anio-desc">Más recientes</option>
+                </select>
+            </label>
+        </div>
+        <section id="grid" class="grid" aria-live="polite"></section>
+        <p id="vacio" class="vacio" hidden>No hay álbumes para mostrar.</p>
+    </main>
+
+    <aside id="carrito" class="drawer" aria-label="Carrito de compras" aria-hidden="true">
+        <div class="drawer-head">
+            <h2>Tu carrito</h2>
+            <button id="cerrar-carrito" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+        </div>
+        <ul id="cart-items" class="cart-items"></ul>
+        <p id="cart-vacio" class="vacio">Aún no agregas álbumes.</p>
+        <div class="drawer-foot">
+            <div class="total"><span>Total</span><strong id="cart-total">$0</strong></div>
+            <button id="ir-pagar" type="button" disabled>Ir a pagar</button>
+        </div>
+    </aside>
+    <div id="overlay" class="overlay" hidden></div>
+
+    <dialog id="pago" class="modal">
+        <form id="form-pago">
+            <h2>Finalizar compra</h2>
+            <label>Nombre
+                <input name="nombre" required minlength="2" maxlength="60" autocomplete="name">
+            </label>
+            <label>Correo
+                <input name="correo" type="email" required maxlength="80" autocomplete="email">
+            </label>
+            <label>Método de pago
+                <select id="metodo" name="metodo">
+                    <option value="transferencia">Transferencia bancaria</option>
+                    <option value="retiro">Pago al retirar</option>
+                </select>
+            </label>
+
+            <div id="bloque-transferencia" class="transfer">
+                <h3>Datos para transferir</h3>
+                <dl>
+                    <dt>Banco</dt><dd>Banco Vinilo</dd>
+                    <dt>Tipo de cuenta</dt><dd>Cuenta corriente</dd>
+                    <dt>N° de cuenta</dt><dd>000-00000-00</dd>
+                    <dt>Titular</dt><dd>Vinilo Store SpA</dd>
+                    <dt>RUT</dt><dd>76.000.000-0</dd>
+                    <dt>Correo</dt><dd>pagos@vinilostore.cl</dd>
+                    <dt>Monto</dt><dd id="monto-transferencia"></dd>
+                </dl>
+                <label>Sube el comprobante de transferencia
+                    <input id="comprobante" type="file" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <img id="preview" class="preview" alt="Vista previa del comprobante" hidden>
+                <p id="validacion-estado" class="validation-status" role="status" aria-live="polite" hidden></p>
+                <div id="validacion-carga" class="validation-loading" aria-hidden="true" hidden>
+                    <span class="spinner"></span>
+                    <span>Validando comprobante...</span>
+                </div>
+            </div>
+
+            <p class="resumen">Total a pagar: <strong id="pago-total"></strong></p>
+            <div class="acciones">
+                <button type="button" id="cancelar-pago" class="secundario">Cancelar</button>
+                <button type="submit" id="confirmar-pago">Confirmar compra</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="exito" class="modal">
+        <h2 id="exito-titulo">¡Compra realizada! 🎶</h2>
+        <p id="exito-texto"></p>
+        <button id="cerrar-exito" type="button">Seguir comprando</button>
+    </dialog>
+
+    <footer class="footer">Vinilo Store · Proyecto académico DevOps</footer>
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+</body>
+
+</html>
