@@ -15,14 +15,6 @@ spec:
   hostPath:
     path: /var/lib/musica-postgres-v2
     type: DirectoryOrCreate
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - key: kubernetes.io/hostname
-              operator: In
-              values:
-                - ip-172-31-93-123.ec2.internal
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
