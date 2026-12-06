@@ -301,7 +301,7 @@ async function pagar(ev) {
         cancelar.disabled = false;
         metodoEl.disabled = false;
         comprobante.disabled = false;
-        cargar();
+        await cargar();
     }
 }
 
@@ -342,4 +342,4 @@ comprobante.addEventListener('change', () => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') abrirCarrito(false); });
 
-cargar();
+void cargar();
