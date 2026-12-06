@@ -4,7 +4,7 @@ metadata:
   name: musica-frontend
   namespace: musica
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: musica-frontend
   ports:
@@ -31,8 +31,8 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: 932861612697.dkr.ecr.us-east-1.amazonaws.com/musica-frontend:ev3-v2
-          imagePullPolicy: IfNotPresent
+          image: matidroid12/musica-frontend:develop
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 80
