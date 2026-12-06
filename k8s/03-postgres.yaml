@@ -30,6 +30,7 @@ spec:
         app: postgres
         app.kubernetes.io/part-of: musica
     spec:
+      automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       containers:
         - name: postgres
@@ -59,9 +60,11 @@ spec:
             requests:
               cpu: 100m
               memory: 128Mi
+              ephemeral-storage: 256Mi
             limits:
               cpu: 500m
               memory: 384Mi
+              ephemeral-storage: 1Gi
           startupProbe:
             exec:
               command:
