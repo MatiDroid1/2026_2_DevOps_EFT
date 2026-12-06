@@ -29,6 +29,7 @@ spec:
         app: musica-backend
         app.kubernetes.io/part-of: musica
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: backend
           image: matidroid12/musica-backend:develop
@@ -61,9 +62,11 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
+              ephemeral-storage: 256Mi
             limits:
               cpu: "1"
               memory: 512Mi
+              ephemeral-storage: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

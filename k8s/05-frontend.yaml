@@ -29,6 +29,7 @@ spec:
         app: musica-frontend
         app.kubernetes.io/part-of: musica
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: frontend
           image: matidroid12/musica-frontend:develop
@@ -40,9 +41,11 @@ spec:
             requests:
               cpu: 50m
               memory: 32Mi
+              ephemeral-storage: 64Mi
             limits:
               cpu: 250m
               memory: 128Mi
+              ephemeral-storage: 256Mi
           startupProbe:
             httpGet:
               path: /
