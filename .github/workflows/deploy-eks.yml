@@ -2,6 +2,15 @@ name: Deploy a EKS
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-eks
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -18,10 +27,13 @@ jobs:
           aws-region: us-east-1
 
       - name: Verificar identidad
-        run: aws sts get-caller-identity
+        run: aws sts get-caller-identity --query Arn --output text
 
       - name: Conectar a EKS
         run: aws eks update-kubeconfig --region us-east-1 --name musica-eft
 
-      - name: Verificar clúster
+      - name: Verificar nodos
         run: kubectl get nodes
+
+      - name: Verificar pods
+        run: kubectl get pods -A
