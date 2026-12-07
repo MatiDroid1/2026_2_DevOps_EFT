@@ -1,0 +1,27 @@
+name: Deploy a EKS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar credenciales AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      - name: Verificar identidad
+        run: aws sts get-caller-identity
+
+      - name: Conectar a EKS
+        run: aws eks update-kubeconfig --region us-east-1 --name musica-eft
+
+      - name: Verificar clúster
+        run: kubectl get nodes
