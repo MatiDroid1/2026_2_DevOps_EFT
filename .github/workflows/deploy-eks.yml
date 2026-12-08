@@ -35,5 +35,23 @@ jobs:
       - name: Verificar nodos
         run: kubectl get nodes
 
-      - name: Verificar pods
-        run: kubectl get pods -A
+      - name: Aplicar manifiestos
+        run: kubectl apply -f k8s/
+
+      - name: Reiniciar para tomar imágenes nuevas
+        run: kubectl -n musica rollout restart deployment/musica-backend deployment/musica-frontend
+
+      - name: Esperar despliegues
+        run: |
+          kubectl -n musica rollout status deployment/postgres --timeout=180s
+          kubectl -n musica rollout status deployment/musica-backend --timeout=300s
+          kubectl -n musica rollout status deployment/musica-frontend --timeout=180s
+
+      - name: Prueba de aceptación
+        run: |
+          HOST=$(kubectl -n musica get svc musica-frontend -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          curl --fail --silent --show-error --retry 10 --retry-delay 15 --retry-all-errors "http://$HOST/" > /dev/null
+
+      - name: Estado final
+        if: always()
+        run: kubectl get pods -n musica
