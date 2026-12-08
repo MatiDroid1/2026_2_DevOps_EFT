@@ -152,9 +152,12 @@ La contraseña de la base de datos vive en el Secret `musica-db-secret`, creado 
 
 Evidencias:
 
-- Ejecución del workflow de despliegue: ![Run de despliegue](docs/evidencias/deploy-run.png)
-- Pods en ejecución: ![Pods](docs/evidencias/pods.png)
-- Aplicación en el navegador: ![Aplicación](docs/evidencias/app.png)
+<img width="853" height="299" alt="image" src="https://github.com/user-attachments/assets/d4875661-b33f-401a-ac86-14949060bd04" />
+-
+<img width="877" height="353" alt="image" src="https://github.com/user-attachments/assets/a2904a52-d546-4574-aac6-c6eaaf0a8d12" />
+-
+<img width="869" height="421" alt="image" src="https://github.com/user-attachments/assets/5d98f60e-9881-4531-9b2a-095a08f703bd" />
+
 
 Consideraciones:
 
